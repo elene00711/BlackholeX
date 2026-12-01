@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Black Hole X</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05030d;--panel:#100b24;--line:#2a2152;--text:#e9e6ff;--dim:#8f87bd;--vio:#7c5cff;--amb:#ffb347;--mint:#3ee6b0;--red:#ff4d6d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans Georgian",system-ui,sans-serif}
+.app{max-width:640px;margin:0 auto;padding:12px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.top h1{font-size:22px;margin:0;font-weight:800;flex:1;background:linear-gradient(90deg,#b9a6ff,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bal{font-weight:800;color:var(--amb);font-size:17px}
+.ibtn{background:#1a1338;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}
+.demo{font-size:11px;color:var(--dim);margin:0 0 8px}
+.hist{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;min-height:34px}
+.hist span{flex:none;padding:4px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#1a1338;color:var(--dim)}
+.hist .hi{color:var(--mint)}.hist .vh{color:var(--amb);background:#2b1f12}
+.stage{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#000}
+canvas{display:block;width:100%;height:390px}
+.hud{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:10px;pointer-events:none;text-align:center}
+.mult{font-size:44px;font-weight:800;letter-spacing:-1px;text-shadow:0 0 24px rgba(124,92,255,.9)}
+.msg{font-size:13px;color:var(--dim);min-height:20px;padding:0 10px}
+.mult.crash{color:var(--red);text-shadow:0 0 24px rgba(255,77,109,.9)}
+.bets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media (max-width:460px){.bets{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px}
+.card h3{margin:0 0 8px;font-size:13px;color:var(--dim);font-weight:600}
+.row{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.row small{font-size:11px;color:var(--dim);flex:none;width:70px}
+input{flex:1;min-width:0;width:100%;background:#0a0618;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px;font:inherit;font-weight:600}
+input:focus-visible,button:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
+.chip{background:#1a1338;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 9px;font:inherit;font-size:12px;cursor:pointer;flex:none}
+.go{width:100%;border:0;border-radius:14px;padding:20px 8px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;background:#1fa84f;color:#fff;box-shadow:0 0 18px rgba(31,168,79,.35)}
+.go.cash{background:var(--amb);color:#1a1000;box-shadow:0 0 18px rgba(255,179,71,.45)}
+.go.cancel{background:#c0334d;color:#fff;box-shadow:none}.card.on{border-color:var(--mint)}.row.q .chip{flex:1}
+.log{font-size:12px;color:var(--dim);margin-top:6px;min-height:16px}
+.stats{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stats h2{font-size:14px;margin:0 0 8px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.kpi div{background:#0a0618;border-radius:10px;padding:8px;font-size:11px;color:var(--dim)}
+.kpi b{display:block;font-size:16px;color:var(--text)}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#0a0618}
+.bar i{display:block;height:100%}
+.leg{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:5px;gap:6px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;z-index:20;padding:calc(16px + env(safe-area-inset-top,0px)) 12px 24px}
+.modal.on{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:560px;width:100%;padding:16px}
+.sheet h2{margin:0 0 10px;font-size:17px}
+.sheet h3{margin:16px 0 6px;font-size:14px;color:var(--amb)}
+.sheet p,.sheet li{font-size:13px;line-height:1.55;color:#cfc9f5}
+.sheet ul,.sheet ol{padding-left:20px;margin:0}
+.langs{display:flex;gap:8px}
+.langs .chip.on{background:var(--vio);border-color:var(--vio)}
+.bt{width:100%;border-collapse:collapse;font-size:12px}.bt th{color:var(--dim);font-weight:600;padding:4px}.bt td{padding:5px 4px;border-top:1px solid #1c1540}
+.stage{border-color:#3a2d70;box-shadow:0 0 30px rgba(124,92,255,.22)}
+.card,.stats{background:linear-gradient(180deg,#150f30,#0d0821)}
+.mult{font-size:48px;text-shadow:0 0 22px rgba(255,179,71,.55),0 0 40px rgba(124,92,255,.7)}
+.msg{text-shadow:0 0 8px #000}
+.go{background:linear-gradient(180deg,#2bc063,#16914a);box-shadow:0 0 18px rgba(31,168,79,.35)}
+.go.cash{background:linear-gradient(180deg,#ffc15a,#f09a1c);color:#1a1000;box-shadow:0 0 20px rgba(255,179,71,.5)}
+.go.cancel{background:#c0334d;color:#fff;box-shadow:none}
+body{background:radial-gradient(ellipse at 20% 0%,#1a1040,#05030d 60%) fixed}
+.card,.stats{background:rgba(22,15,50,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(124,92,255,.35)}
+.card{padding:8px}.row{margin-bottom:6px}.chip{padding:6px 7px}.go{padding:15px 8px}
+.hist .p0{color:#8fb3d9;background:#142038}.hist .p1{color:#c3a8ff;background:#241748}.hist .p2{color:var(--mint);background:#0f2a24}.hist .p3{color:#ffd37a;background:#33240c;box-shadow:0 0 10px rgba(255,179,71,.5)}
+.mult.warm{color:#ffe0b0}
+.mult.hot{color:#ffd37a;text-shadow:0 0 18px #ff9d2e,0 0 40px #ff5a2e;animation:beat .6s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.emo{display:flex;gap:8px;justify-content:center;margin-top:8px}.emo button{font-size:20px;background:#1a1338;border:1px solid var(--line);border-radius:10px;padding:4px 12px;cursor:pointer}
+.fl{position:absolute;bottom:10px;font-size:26px;pointer-events:none;animation:fl 1.6s ease-out forwards}@keyframes fl{to{transform:translateY(-230px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mult.hot,.fl{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><h1 data-i="title"></h1><div class="bal" id="bal"></div><button class="ibtn" id="sfxBtn" aria-label="sound">🔊</button><button class="ibtn" id="musBtn" aria-label="music">🎵</button><button class="ibtn" id="setBtn" aria-label="settings">⚙️</button></div>
+  
+  <div class="hist" id="hist"></div>
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="hud"><div class="mult" id="mult">1.00x</div><div class="msg" id="msg"></div></div>
+  </div>
+  
+  <div class="bets" id="bets"></div>
+  <div class="stats"><h2><span data-i="live"></span> <span id="botN"></span></h2><table class="bt" id="bots"></table></div>
+  <div class="stats">
+    <h2 data-i="stats"></h2>
+    <div class="kpi"><div><b id="kN">0</b><span data-i="rounds"></span></div><div><b id="kA">–</b><span data-i="avg"></span></div><div><b id="kM">–</b><span data-i="max"></span></div></div>
+    <div class="bar"><i id="b1" style="background:var(--red)"></i><i id="b2" style="background:var(--vio)"></i><i id="b3" style="background:var(--amb)"></i></div>
+    <div class="leg"><span id="l1"></span><span id="l2"></span><span id="l3"></span></div>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="sheet">
+  <h2 data-i="settings"></h2>
+  <h3 data-i="language"></h3>
+  <div class="langs"><button class="chip" data-l="ka">ქართული</button><button class="chip" data-l="en">English</button><button class="chip" data-l="ru">Русский</button></div>
+  <div id="docs"></div>
+  <button class="go" style="margin-top:16px" id="closeBtn" data-i="close"></button>
+</div></div>
+
+<script>
+const T={
+ka:{title:'Black Hole X',live:'ცოცხალი ფსონები',pulling:'იზიდება…',pulseIn:'შემდეგი პულსი',curX:'მიმდინარე X',player:'მოთამაშე',settings:'პარამეტრები',language:'ენა',close:'დახურვა',
+demo:'სადემონსტრაციო თამაში — მხოლოდ ვირტუალური კრედიტები (₾), რეალური ფული არ გამოიყენება.',
+bet:'ფსონი',auto:'ავტო-გატანა',autoPh:'მაგ. 2.5',place:'დადე ფსონი',cancel:'გაუქმება',cashout:'გატანა',next:'შემდეგ რაუნდზე',
+starts:'რაუნდი იწყება:',sec:'წმ',pulse:'პულსაცია! ხვრელი გაუძლო ×',swallowed:'ხვრელმა შეიწოვა',
+stats:'სტატისტიკა: რომელ X-ზე შეიწოვა ხვრელმა',rounds:'რაუნდი',avg:'საშუალო',max:'მაქსიმუმი',
+win:'მოგება',lose:'წაგება',topup:'+1000 ₾ (დემო)',errMin:'მინიმალური ფსონი 0.10 ₾',errMax:'მაქსიმალური ფსონი 1000 ₾',errBal:'ბალანსი არასაკმარისია',ok:'ფსონი მიღებულია',queued:'ფსონი გადავა შემდეგ რაუნდში',
+howT:'როგორ ვითამაშო',how:['რაუნდის დაწყებამდე (6 წმ) დადე ფსონი — შეგიძლია ორი დამოუკიდებელი ფსონი, თითო 0.10 ₾-დან 1000 ₾-მდე.','რაუნდი რომ დაიწყება, შენი ფსონი ხვრელისკენ მიიზიდება და მულტიპლიკატორი იზრდება: 1x, 2x, 5x, 20x, 100x…','ყოველ რამდენიმე წამში ხვრელი პულსირებს: მულტიპლიკატორი მკვეთრად ხტება ზემოთ.','დააჭირე „გატანას“ სანამ ხვრელი შეგიწოვს. მოგება = ფსონი × მულტიპლიკატორი.','ხვრელი შეიძლება ნებისმიერ მომენტში მოულოდნელად შეიწოვოს ყველაფერი — თუ გატანა ვერ მოასწარი, ფსონი იკარგება.'],
+descT:'აღწერა',desc:'Black Hole X არის „crash“ ტიპის თამაში კოსმოსური თემით. ყოველი რაუნდის საბოლოო მულტიპლიკატორი წინასწარ შემთხვევით განისაზღვრება და მოთამაშეს არ ეცოდინება. რაც უფრო დიდხანს დაელოდები, მით მეტია პოტენციური მოგება და მით მეტია რისკი.',
+rulesT:'წესები',rules:['ფსონი: მინ. 0.10 ₾, მაქს. 1000 ₾ თითოეულზე; ერთდროულად ორი ფსონი.','თუ ხვრელმა შეგიწოვა გატანამდე — ფსონი იკარგება.','გატანისას გადახდა = ფსონი × მულტიპლიკატორი იმ მომენტში.','ავტო-გატანა (მინ. 1.10x) ავტომატურად გაიტანს მითითებულ მულტიპლიკატორზე.','რაუნდის დროს დადებული ფსონი ჩაითვლება შემდეგ რაუნდში.','თეორიული დაბრუნება (RTP) დაახლოებით 96%.','ცოცხალი ფსონების სია სიმულირებულია.','ეს დემოა ვირტუალური კრედიტებით. სათამაშო ბიზნესი რეალურ ფულზე ლიცენზიას საჭიროებს; 18+, ითამაშეთ პასუხისმგებლობით.']},
+en:{title:'Black Hole X',live:'Live bets',pulling:'Being pulled in…',pulseIn:'Next pulse in',curX:'Current multiplier',player:'Player',settings:'Settings',language:'Language',close:'Close',
+demo:'Demo game — virtual credits (₾) only, no real money is used.',
+bet:'Bet',auto:'Auto cash-out',autoPh:'e.g. 2.5',place:'Place bet',cancel:'Cancel',cashout:'Cash out',next:'Next round',
+starts:'Round starts in:',sec:'s',pulse:'Pulse! The hole held — ×',swallowed:'The hole swallowed at',
+stats:'Statistics: multipliers where the hole swallowed',rounds:'Rounds',avg:'Average',max:'Maximum',
+win:'Win',lose:'Lost',topup:'+1000 ₾ (demo)',errMin:'Minimum bet is 0.10 ₾',errMax:'Maximum bet is 1000 ₾',errBal:'Insufficient balance',ok:'Bet accepted',queued:'Bet will go to the next round',
+howT:'How to play',how:['Before the round starts (6 s), place a bet. You can place two independent bets, each from 0.10 ₾ to 1000 ₾.','When the round starts, your stake is pulled toward the black hole and the multiplier grows: 1x, 2x, 5x, 20x, 100x…','Every few seconds the hole pulses and the multiplier jumps up sharply.','Press “Cash out” before the hole swallows you. Win = bet × multiplier.','The hole can swallow everything suddenly at any moment. If you have not cashed out, the bet is lost.'],
+descT:'Description',desc:'Black Hole X is a space-themed “crash” game. The final multiplier of each round is randomly decided in advance and unknown to the player. The longer you wait, the bigger the potential win — and the bigger the risk.',
+rulesT:'Rules',rules:['Bets: min 0.10 ₾, max 1000 ₾ each; two bets at the same time.','If the hole swallows you before you cash out, the bet is lost.','Cash-out pays bet × the multiplier at that moment.','Auto cash-out (min 1.10x) cashes out automatically at the chosen multiplier.','A bet placed during a round is entered into the next round.','Theoretical return (RTP) is about 96%.','The live bets list is simulated.','This is a demo with virtual credits. Real-money gambling requires a licence; 18+, play responsibly.']},
+ru:{title:'Black Hole X',live:'Ставки в игре',pulling:'Притягивается…',pulseIn:'Следующий импульс',curX:'Текущий множитель',player:'Игрок',settings:'Настройки',language:'Язык',close:'Закрыть',
+demo:'Демо-игра — только виртуальные кредиты (₾), реальные деньги не используются.',
+bet:'Ставка',auto:'Авто-вывод',autoPh:'напр. 2.5',place:'Сделать ставку',cancel:'Отмена',cashout:'Забрать',next:'След. раунд',
+starts:'Раунд начнётся через:',sec:'с',pulse:'Пульсация! Дыра выдержала ×',swallowed:'Дыра поглотила на',
+stats:'Статистика: на каком X дыра поглощала',rounds:'Раундов',avg:'Среднее',max:'Максимум',
+win:'Выигрыш',lose:'Проигрыш',topup:'+1000 ₾ (демо)',errMin:'Минимальная ставка 0.10 ₾',errMax:'Максимальная ставка 1000 ₾',errBal:'Недостаточно средств',ok:'Ставка принята',queued:'Ставка пойдёт в следующий раунд',
+howT:'Как играть',how:['До начала раунда (6 с) сделайте ставку. Можно две независимые ставки, каждая от 0.10 ₾ до 1000 ₾.','Когда раунд начинается, ваша ставка притягивается к чёрной дыре, а множитель растёт: 1x, 2x, 5x, 20x, 100x…','Каждые несколько секунд дыра пульсирует, и множитель резко подскакивает.','Нажмите «Забрать», пока дыра вас не поглотила. Выигрыш = ставка × множитель.','Дыра может внезапно поглотить всё в любой момент. Если вы не успели забрать, ставка проиграна.'],
+descT:'Описание',desc:'Black Hole X — игра типа «crash» в космической тематике. Итоговый множитель каждого раунда определяется случайно заранее и игроку неизвестен. Чем дольше ждёте, тем больше потенциальный выигрыш и риск.',
+rulesT:'Правила',rules:['Ставки: мин. 0.10 ₾, макс. 1000 ₾ каждая; две ставки одновременно.','Если дыра поглотила вас до вывода, ставка проиграна.','При выводе выплата = ставка × множитель в этот момент.','Авто-вывод (мин. 1.10x) забирает выигрыш автоматически на выбранном множителе.','Ставка во время раунда идёт в следующий раунд.','Теоретический возврат (RTP) около 96%.','Список ставок в игре симулирован.','Это демо с виртуальными кредитами. Игры на реальные деньги требуют лицензии; 18+, играйте ответственно.']}
+};
+let lang='ka';try{lang=localStorage.getItem('bh_lang')||'ka'}catch(e){}
+const t=k=>(T[lang]||T.ka)[k];
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2});
+const MIN=.1,MAX=1000;
+
+const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+
+let balance=1000,history=[];
+try{const s=localStorage.getItem('bh_bal2');if(s!==null&&!isNaN(+s))balance=+s;const h=JSON.parse(localStorage.getItem('bh_hist2')||'[]');if(Array.isArray(h))history=h}catch(e){}
+const save=()=>{try{localStorage.setItem('bh_bal2',balance);localStorage.setItem('bh_hist2',JSON.stringify(history))}catch(e){}};
+
+let phase='bet',tPhase=6,m=1,cp=2,pulseAt=0,sinceStart=0;
+let shake=0,flash=0,ring=0,flashCol='255,255,255',msgKey='';
+const B=[0,1].map(()=>({pending:0,active:0,cashed:false,log:''}));
+
+// build bet cards
+$('bets').innerHTML=['A','B'].map((n,i)=>`<div class="card">
+<div class="row"><input id="bet${i}" type="number" inputmode="decimal" min="0.1" max="1000" step="0.1" value="${i?'100':'50'}" aria-label="bet ${n}"><button class="chip" data-h="${i}">½</button><button class="chip" data-d="${i}">×2</button></div>
+<div class="row q">${[1,5,10,100].map(v=>`<button class="chip" data-q="${i}:${v}">${v}</button>`).join('')}</div>
+<div class="row"><small data-i="auto"></small><input id="auto${i}" type="number" inputmode="decimal" min="1.1" step="0.1" data-ph="autoPh"></div>
+<button class="go" id="go${i}"></button><div class="log" id="log${i}"></div></div>`).join('');
+const stars=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),s:Math.random()*1.4+.3,p:Math.random()*6}));
+const disk=Array.from({length:260},()=>({r:.25+Math.random()*.75,a:Math.random()*6.28,s:Math.random()*.6+.7,c:Math.random()}));
+
+function readBet(i){return Math.floor((+$('bet'+i).value||0)*100)/100}
+function newCrash(){const u=Math.random();if(u<.03)return 1.0;if(u<.09)return 1.05+Math.random()*.15;if(u<.36)return 1.2+Math.random()*.3;return Math.min(1000,1.5/Math.max(Math.random(),.0015))}
+function nextPulse(){pulseAt=sinceStart+2+Math.random()*1.6}
+function setMult(txt,c){const e=$('mult');e.textContent=txt;e.className='mult '+(c||'')}
+function setMsg(s){$('msg').textContent=s}
+
+function startBetting(){mkBots();disk.forEach(p=>p.r=.25+Math.random()*.75);phase='bet';tPhase=6;m=1;B.forEach(b=>{b.active=0;b.cashed=false});setMult('1.00x','');ui()}
+function startRun(){phase='run';m=1;sinceStart=0;cp=newCrash();nextPulse();B.forEach(b=>{b.active=b.pending;b.pending=0;b.cashed=false});setMsg(t('pulling'));ui()}
+function crash(){
+  m=cp;phase='crash';tPhase=2.4;sfx('crash');bots.forEach(b=>{if(b.st===0)b.st=2});botDirty=1;flash=1;flashCol='255,77,109';shake=1;
+  history.unshift(+cp.toFixed(2));history=history.slice(0,60);save();renderStats();
+  setMult(cp.toFixed(2)+'x','crash');setMsg(t('swallowed')+' '+cp.toFixed(2)+'x');
+  B.forEach((b,i)=>{if(b.active&&!b.cashed)setLog(i,t('lose')+': −'+fmt(b.active)+' ₾')});
+  ui();
+}
+function cashout(i,at){
+  const b=B[i];if(!b.active||b.cashed||phase!=='run')return;
+  b.cashed=true;sfx('cash');burst();const w=b.active*at;balance+=w;save();flash=.45;flashCol='62,230,176';
+  setLog(i,t('win')+': +'+fmt(w-b.active)+' ₾ ('+at.toFixed(2)+'x)');ui();
+}
+function setLog(i,s){$('log'+i).textContent=s}
+function pulse(){
+  sfx('pulse');ring=1;shake=.5;flash=.3;flashCol='255,179,71';
+  const f=1.08+Math.random()*.25;m*=f;setMsg(t('pulse')+f.toFixed(2));
+}
+
+function ui(){
+  $('bal').textContent=fmt(balance)+' ₾';
+  B.forEach((b,i)=>{
+    const g=$('go'+i);g.className='go';g.parentElement.classList.toggle('on',!!(b.pending||b.active));
+    if(phase==='run'&&b.active&&!b.cashed){g.classList.add('cash');g.textContent=t('cashout')+' '+fmt(b.active*m)+' ₾'}
+    else if(b.pending){g.classList.add('cancel');g.textContent=t('cancel')+' ('+fmt(b.pending)+' ₾)'}
+    else if(balance<MIN){g.textContent=t('topup')}
+    else g.textContent=(phase==='bet'?t('place'):t('next'))+' '+fmt(readBet(i))+' ₾';
+  });
+}
+function go(i){
+  const b=B[i];
+  if(phase==='run'&&b.active&&!b.cashed){cashout(i,m);return}
+  if(b.pending){balance+=b.pending;b.pending=0;save();ui();return}
+  if(balance<MIN){balance=1000;save();ui();return}
+  const a=readBet(i);
+  if(a<MIN){setLog(i,t('errMin'));return}
+  if(a>MAX){setLog(i,t('errMax'));return}
+  if(a>balance){setLog(i,t('errBal'));return}
+  balance-=a;b.pending=a;sfx('bet');save();setLog(i,phase==='bet'?t('ok'):t('queued'));ui();
+}
+B.forEach((_,i)=>$('go'+i).onclick=()=>go(i));
+document.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>{const i=e.dataset.h;$('bet'+i).value=Math.max(MIN,Math.floor(readBet(i)/2*100)/100)});
+document.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{const i=e.dataset.d;$('bet'+i).value=Math.min(MAX,readBet(i)*2)});
+
+document.querySelectorAll('[data-q]').forEach(e=>e.onclick=()=>{const[i,v]=e.dataset.q.split(':');$('bet'+i).value=Math.min(MAX,Math.max(MIN,v))});
+$('bets').addEventListener('click',()=>setTimeout(ui,0));$('bets').addEventListener('input',ui);
+function renderStats(){
+  $('hist').innerHTML=history.slice(0,30).map(v=>`<span class="${v>=10?'p3':v>=5?'p2':v>=1.5?'p1':'p0'}">${v.toFixed(2)}x</span>`).join('');
+  const n=history.length;$('kN').textContent=n;
+  if(!n){$('kA').textContent=$('kM').textContent='–';['b1','b2','b3'].forEach(x=>$(x).style.width='0');return}
+  $('kA').textContent=(history.reduce((a,b)=>a+b,0)/n).toFixed(2)+'x';
+  $('kM').textContent=Math.max(...history).toFixed(2)+'x';
+  const c1=history.filter(v=>v<2).length,c3=history.filter(v=>v>=10).length,c2=n-c1-c3;
+  $('b1').style.width=c1/n*100+'%';$('b2').style.width=c2/n*100+'%';$('b3').style.width=c3/n*100+'%';
+  $('l1').textContent='<2x: '+c1;$('l2').textContent='2–10x: '+c2;$('l3').textContent='10x+: '+c3;
+}
+
+function applyLang(){
+  document.documentElement.lang=lang;document.title=t('title');
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
+  document.querySelectorAll('[data-l]').forEach(e=>e.classList.toggle('on',e.dataset.l===lang));
+  $('docs').innerHTML=`<h3>${t('howT')}</h3><ol>${t('how').map(x=>`<li>${x}</li>`).join('')}</ol><h3>${t('descT')}</h3><p>${t('desc')}</p><h3>${t('rulesT')}</h3><ul>${t('rules').map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  ui();
+}
+document.querySelectorAll('[data-l]').forEach(e=>e.onclick=()=>{lang=e.dataset.l;try{localStorage.setItem('bh_lang',lang)}catch(x){}applyLang();renderBots()});
+$('setBtn').onclick=()=>$('modal').classList.add('on');
+$('closeBtn').onclick=()=>$('modal').classList.remove('on');
+
+function update(dt){
+  if(phase==='bet'){tPhase-=dt;setMsg(t('starts')+' '+Math.ceil(Math.max(tPhase,0))+' '+t('sec'));{const q=Math.ceil(Math.max(tPhase,0));if(q!==lastSec&&q>0&&q<=3)sfx('tick');lastSec=q}if(tPhase<=0)startRun()}
+  else if(phase==='run'){
+    sinceStart+=dt;m*=Math.exp((.085+Math.min(sinceStart,30)*.0022)*dt);
+    if(sinceStart>=pulseAt){pulse();nextPulse()}
+    if(m>cp)m=cp;
+    B.forEach((b,i)=>{const a=+$('auto'+i).value;if(b.active&&!b.cashed&&a>=1.1&&a<cp&&m>=a)cashout(i,a)});
+    bots.forEach(b=>{if(b.st===0&&b.plan&&b.plan<cp&&m>=b.plan){b.st=1;b.x=b.plan;botDirty=1}});
+    if(m>=cp){crash();return}
+    setMult(m.toFixed(2)+'x',m>=10?'hot':m>=5?'warm':'');tickAcc+=dt;if(tickAcc>=Math.max(.1,.55-Math.min(1,Math.log(Math.max(m,1))/4.6)*.45)){tickAcc=0;sfx('beat')}
+    B.forEach((b,i)=>{if(b.active&&!b.cashed)$('go'+i).textContent=t('cashout')+' '+fmt(b.active*m)+' ₾'});
+  }else{tPhase-=dt;if(tPhase<=0)startBetting()}
+}
+
+let last=performance.now();
+let cp2=[],tickAcc=0;const st=document.querySelector('.stage');
+for(let i=0;i<110;i++)disk.push({r:.25+Math.random()*.75,a:Math.random()*6.28,s:Math.random()*.6+.7,c:Math.random()});
+function burst(){for(let i=0;i<46;i++){const a=Math.random()*6.283,v=60+Math.random()*230;cp2.push({x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1})}}
+let bg=null,bgK='',bgA=0,rotAcc=0,bolts=[];
+const bands=Array.from({length:26},(_,i)=>({k:1.25+i*.15+Math.random()*.05,w:.8+Math.random()*2.4,d:[6+Math.random()*60,2+Math.random()*14],c:i<3?0:[1,2,3,1,2][i%5],al:.25+Math.random()*.55}));
+const trails=Array.from({length:240},()=>({r:.12+Math.random()*.9,a:Math.random()*6.283,l:.04+Math.random()*.22,al:.1+Math.random()*.4}));
+function buildBg(){
+  const D=Math.ceil(Math.hypot(W,H)*1.15),c=D/2;bg=document.createElement('canvas');bg.width=bg.height=D;bgK=W+'x'+H;const g=bg.getContext('2d');
+  g.fillStyle='#03020a';g.fillRect(0,0,D,D);
+  const cols=['40,200,190','110,70,200','70,120,230','150,60,170'];
+  for(let i=0;i<46;i++){const a=-.7+(Math.random()-.5)*1.8,r=D*(.2+Math.random()*.25),x=c+Math.cos(a)*r,y=c+Math.sin(a)*r,sz=D*(.05+Math.random()*.12),k=cols[i%4],gr=g.createRadialGradient(x,y,0,x,y,sz);gr.addColorStop(0,'rgba('+k+','+(.1+Math.random()*.12)+')');gr.addColorStop(1,'rgba('+k+',0)');g.fillStyle=gr;g.fillRect(x-sz,y-sz,sz*2,sz*2)}
+  for(let i=0;i<16;i++){const s0=Math.random()*6;g.strokeStyle='rgba(120,140,255,'+(.04+Math.random()*.05)+')';g.lineWidth=4+Math.random()*12;g.beginPath();g.arc(c,c,D*(.1+i*.03),s0,s0+2+Math.random()*3);g.stroke()}
+  for(let i=0;i<700;i++){const a=Math.random()*6.283,r=D*.5*Math.sqrt(Math.random());g.fillStyle='rgba(210,215,255,'+Math.random()*.6+')';g.fillRect(c+Math.cos(a)*r,c+Math.sin(a)*r,Math.random()*1.4+.3,Math.random()*1.4+.3)}
+}
+function draw(now){
+  const dt=Math.min((now-last)/1000,.1);last=now;update(dt);
+  if(botDirty&&now-lastBot>250){renderBots();botDirty=0;lastBot=now}
+  if(bgK!==W+'x'+H)buildBg();
+  const cx=W/2,cy=H*.58,R=Math.min(W,H),run=phase==='run',crashed=phase==='crash';
+  const prog=run?Math.min(1,Math.log(Math.max(m,1))/Math.log(100)):0,charge=run?Math.max(0,1-(pulseAt-sinceStart)/.9):0,hole=R*.085*(1-.15*charge);
+  const tier=run?(m<2?0:m<5?1:m<10?2:3):0,TC=crashed?'255,77,109':['124,92,255','255,150,60','255,95,85','255,215,100'][tier];
+  const spin=.5+(run?prog*2.2:0)+charge*1.5+(crashed?2:0);rotAcc+=dt*spin;bgA+=dt*(.015+prog*.12);
+  ctx.fillStyle='#03020a';ctx.fillRect(0,0,W,H);
+  ctx.save();
+  const sh=shake+(run&&m>=10?.2:0);
+  if(sh>0)ctx.translate((Math.random()-.5)*sh*10,(Math.random()-.5)*sh*10);
+  if(shake>0)shake=Math.max(0,shake-dt*2.2);
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(bgA);ctx.drawImage(bg,-bg.width/2,-bg.height/2);ctx.restore();
+  const sp=.02+prog*.25;
+  for(const s of stars){
+    s.x+=(.5-s.x)*dt*sp;s.y+=(.58-s.y)*dt*sp;
+    let x=s.x*W,y=s.y*H;const d=Math.hypot(x-cx,y-cy);
+    if(d<hole){const a=Math.random()*6.283;s.x=.5+Math.cos(a)*.7;s.y=.58+Math.sin(a)*.7;continue}
+    const lr=R*.4;if(d<lr){const k=R*.14*Math.pow(1-d/lr,2);x+=(x-cx)/d*k;y+=(y-cy)/d*k}
+    const tw=.5+.5*Math.sin(now/700+s.p);ctx.fillStyle='rgba(220,215,255,'+(.2+.45*tw)+')';ctx.fillRect(x,y,s.s,s.s)}
+  const g=ctx.createRadialGradient(cx,cy,hole,cx,cy,R*.55);
+  g.addColorStop(0,'rgba('+TC+','+(.4+charge*.4)+')');g.addColorStop(1,'rgba('+TC+',0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.lineWidth=1;
+  for(const t of trails){t.a+=dt*spin*.35/Math.pow(t.r+.15,1.1);ctx.strokeStyle='rgba(200,210,255,'+t.al*(1-t.r*.5)+')';ctx.beginPath();ctx.arc(cx,cy,hole*2.2+t.r*R*.55,t.a,t.a+t.l);ctx.stroke()}
+  const dsc=crashed?Math.max(0,Math.min(1,(tPhase-1.5)/.9)):phase==='bet'?Math.min(1,(6-tPhase)/1.2):1;
+  const cols=['235,225,255',tier?TC:'255,165,95',tier>=2?TC:'255,110,180',tier?'255,200,130':'150,130,255'];
+  const disk2=front=>{ctx.save();ctx.translate(cx,cy);ctx.rotate(-.32);ctx.globalCompositeOperation='lighter';
+    for(const b of bands){const a=hole*b.k*dsc;if(a<2)continue;ctx.strokeStyle='rgba('+cols[b.c]+','+b.al*(front?1:.55)*(1-b.k/6.2)*(1+charge*.5)+')';ctx.lineWidth=b.w;ctx.setLineDash(b.d);ctx.lineDashOffset=-rotAcc*70/Math.pow(b.k,1.3);ctx.beginPath();ctx.ellipse(0,0,a,a*.34,0,front?0:Math.PI,front?Math.PI:6.283);ctx.stroke()}
+    ctx.setLineDash([]);ctx.restore()};
+  disk2(false);
+  ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(cx,cy,hole,0,6.283);ctx.fill();
+  ctx.shadowColor='rgba('+TC+',.9)';ctx.shadowBlur=16+charge*20+prog*10;
+  ctx.strokeStyle='rgba(235,225,255,'+(.7+charge*.3)+')';ctx.lineWidth=2+charge*2;ctx.beginPath();ctx.arc(cx,cy,hole+1,0,6.283);ctx.stroke();
+  ctx.strokeStyle='rgba(255,170,110,.55)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,hole*1.28,3.5,5.9);ctx.stroke();ctx.shadowBlur=0;
+  disk2(true);
+  if(dsc>.5&&bolts.length<7&&Math.random()<dt*(5+prog*14))bolts.push({a:Math.random()*6.283,k:1.3+Math.random()*1.8,l:.18});
+  bolts=bolts.filter(b=>(b.l-=dt)>0);
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(-.32);ctx.globalCompositeOperation='lighter';ctx.shadowColor='rgba(180,160,255,1)';ctx.shadowBlur=8;
+  for(const b of bolts){ctx.strokeStyle='rgba(235,230,255,'+Math.min(1,b.l*6)+')';ctx.lineWidth=1.3;ctx.beginPath();let a=b.a,k=b.k;for(let i=0;i<9;i++){const x=Math.cos(a)*hole*k*dsc,y=Math.sin(a)*hole*k*.34*dsc;i?ctx.lineTo(x,y):ctx.moveTo(x,y);a+=.07+Math.random()*.05;k+=(Math.random()-.5)*.35}ctx.stroke()}
+  ctx.restore();
+  ctx.globalCompositeOperation='lighter';
+  if(ring>0){ctx.strokeStyle='rgba(255,179,71,'+ring*.8+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,hole+(1-ring)*R*.5,0,6.283);ctx.stroke();ring=Math.max(0,ring-dt*1.4)}
+  if(run||crashed){
+    let pr=hole*1.6+(1-prog)*R*.36;
+    if(crashed)pr=Math.max(0,pr-(2.4-tPhase)*R*2.5);
+    const ang=now/(500-prog*300);
+    if(pr>hole*.3)for(let k=0;k<7;k++){const a2=ang-k*.12;ctx.fillStyle='rgba(255,255,255,'+(1-k/7)*.85+')';ctx.shadowColor='#ffb347';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(cx+Math.cos(a2)*pr,cy+Math.sin(a2)*pr*.45,5-k*.55,0,6.283);ctx.fill()}
+    ctx.shadowBlur=0;
+  }
+  if(crashed){const el=2.4-tPhase,al=Math.max(0,1-el);ctx.strokeStyle='rgba(255,90,130,'+al+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,hole+el*R*.9,0,6.283);ctx.stroke()}
+  cp2=cp2.filter(c=>c.l>0);
+  for(const c of cp2){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=80*dt;c.l-=dt*.8;ctx.fillStyle='rgba(255,205,110,'+c.l+')';ctx.beginPath();ctx.arc(cx+c.x,cy+c.y,2.4,0,6.283);ctx.fill()}
+  ctx.globalCompositeOperation='source-over';
+  if(run&&m>=10){const vg=ctx.createRadialGradient(cx,H/2,R*.35,cx,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba('+TC+',0)');vg.addColorStop(1,'rgba('+TC+','+(.18+.1*Math.sin(now/280))+')');ctx.fillStyle=vg;ctx.fillRect(-20,-20,W+40,H+40)}
+  if(flash>0){ctx.fillStyle='rgba('+flashCol+','+flash*.3+')';ctx.fillRect(-20,-20,W+40,H+40);flash=Math.max(0,flash-dt*2.5)}
+  ctx.restore();requestAnimationFrame(draw);
+}
+
+let bots=[],botDirty=0,lastBot=0,lastSec=0;
+function mkBots(){bots=Array.from({length:12},()=>{const r=Math.random();return{n:(1+Math.floor(Math.random()*9))+'***'+Math.floor(Math.random()*10),bet:+(r<.5?.5+Math.random()*10:r<.85?10+Math.random()*90:100+Math.random()*900).toFixed(2),plan:Math.random()<.2?0:+(1.15+Math.pow(Math.random(),2.2)*14).toFixed(2),x:0,st:0}});renderBots()}
+function renderBots(){const c=b=>b.st===1?'var(--mint)':b.st===2?'var(--red)':'var(--dim)';
+$('bots').innerHTML=`<tr><th align="left">${t('player')}</th><th align="left">${t('bet')}</th><th align="left">X</th><th align="left">${t('win')}</th></tr>`+bots.slice().sort((a,b)=>b.bet-a.bet).map(b=>`<tr style="color:${c(b)}"><td>${b.n}</td><td>${fmt(b.bet)}</td><td>${b.st===1?b.x.toFixed(2)+'x':b.st===2?'✕':'…'}</td><td>${b.st===1?'+'+fmt(b.bet*b.x):''}</td></tr>`).join('');$('botN').textContent='('+bots.length+')'}
+// audio (WebAudio, original synthesized loop)
+let AC=null,master,musG,sfxOn=true,musOn=true;
+function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);musG=AC.createGain();musG.gain.value=musOn?.55:0;musG.connect(master);startMusic()}catch(e){AC=null}}
+function tone(f,t0,d,ty,v,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(v,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(dest||master);o.start(t0);o.stop(t0+d+.05)}
+function sweep(a,b,d,ty,v){const t0=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(a,t0);o.frequency.exponentialRampToValueAtTime(b,t0+d);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(master);o.start(t0);o.stop(t0+d+.05)}
+function sfx(n){if(!AC||!sfxOn)return;const t0=AC.currentTime;
+if(n==='bet'){tone(520,t0,.08,'square',.07);tone(780,t0+.07,.1,'square',.07)}
+else if(n==='tick')tone(700,t0,.06,'sine',.12);
+else if(n==='beat')tone(Math.min(1000,150+Math.log(m+1)*180),t0,.07,'sine',.11);
+else if(n==='pulse')sweep(80,320,.45,'sawtooth',.16);
+else if(n==='cash'){tone(988,t0,.12,'triangle',.28);tone(1319,t0+.09,.12,'triangle',.28);tone(1760,t0+.18,.45,'triangle',.28)}
+else if(n==='crash')sweep(500,35,.8,'sawtooth',.3)}
+const BASS=[110,146.83,98,130.81],CH=[[220,261.63,329.63,392],[293.66,369.99,440,523.25],[196,246.94,293.66,369.99],[261.63,329.63,392,493.88]],NT=[440,523.25,587.33,659.25,783.99],
+MEL=[[2,-1,3,-1,2,1,-1,0],[1,-1,2,-1,3,-1,2,-1],[4,-1,3,-1,2,-1,1,0],[2,-1,-1,1,2,-1,-1,-1]];
+function startMusic(){let step=0,next=AC.currentTime+.2;const BT=.6;
+setInterval(()=>{if(!AC)return;while(next<AC.currentTime+.4){const bar=Math.floor(step/8)%4,e=step%8,t0=next+(e%2?BT/6:0);
+if(e%2===0)tone(BASS[bar]*2*[1,1.5,2,1.5][e/2],t0,BT*.9,'triangle',.5,musG);
+if(e===2||e===6)CH[bar].forEach(f=>tone(f,t0,BT*.8,'sine',.12,musG));
+const n=MEL[bar][e];if(n>=0)tone(NT[n],t0,BT*.45,'triangle',.22,musG);
+next+=BT/2;step++}},100)}
+addEventListener('pointerdown',initAudio,{once:true});
+$('sfxBtn').onclick=()=>{initAudio();sfxOn=!sfxOn;$('sfxBtn').style.opacity=sfxOn?1:.4};
+$('musBtn').onclick=()=>{initAudio();musOn=!musOn;$('musBtn').style.opacity=musOn?1:.4;if(musG)musG.gain.setTargetAtTime(musOn?.55:0,AC.currentTime,.05)};
+applyLang();renderStats();startBetting();requestAnimationFrame(draw);
+</script>
+</body>
+</html>
